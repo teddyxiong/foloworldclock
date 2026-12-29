@@ -7,7 +7,7 @@
 World Clock turns AI Passport into a two-city digital clock. Each card shows the
 local time on seven-segment digits, the date and weekday, and the next holiday;
 the Beijing card also shows the Chinese lunar date. It sets its time over Wi-Fi,
-beeps on the hour, and speaks Chinese or English.
+beeps on the hour, and its interface switches between Chinese and English.
 
 | Clock | Settings | Wi-Fi setup | Help |
 | --- | --- | --- | --- |
