@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Clock · Wi-Fi</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#e8eaed}
+main{max-width:420px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:8px 0 4px}
+p{color:#9aa4b2;line-height:1.5;margin:6px 0}
+label{display:block;margin:16px 0 6px;font-size:15px}
+select,input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:8px;border:1px solid #30363d;background:#161b22;color:#e8eaed}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px;color:#9aa4b2;font-size:14px}
+button{width:100%;margin-top:18px;padding:14px;font-size:17px;border:0;border-radius:8px;background:#3ddc84;color:#0d1117;font-weight:600}
+button.link{background:none;color:#47c8ff;font-weight:400;padding:8px;margin-top:6px}
+#msg{margin-top:16px;padding:12px;border-radius:8px;display:none}
+#msg.info{display:block;background:#1d3557}
+#msg.ok{display:block;background:#123d26;color:#3ddc84}
+#msg.bad{display:block;background:#3d1414;color:#ff6b6b}
+</style>
+</head>
+<body>
+<main>
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<form id="f">
+<label for="list" data-t="name"></label>
+<select id="list"><option value="" data-t="searching"></option></select>
+<input id="ssid" type="text" maxlength="32" data-p="manual" style="margin-top:8px">
+<label for="pw" data-t="password"></label>
+<input id="pw" type="text" maxlength="64" data-p="nopass" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="row"><input id="show" type="checkbox" checked><span data-t="show"></span></div>
+<button id="go" type="submit" data-t="connect"></button>
+</form>
+<button class="link" id="rescan" type="button" data-t="rescan"></button>
+<div id="msg"></div>
+</main>
+<script>
+var L={
+zh:{title:'连接 Wi-Fi',intro:'世界时钟需要联网自动对时。请选择你家的 Wi-Fi 并输入密码。只支持 2.4G 网络，不支持 5G。',
+name:'Wi-Fi 名称',searching:'正在搜索附近的 Wi-Fi…',manual:'列表里没有？在这里手动输入名称',password:'密码',
+nopass:'没有密码的网络请留空',show:'显示密码',connect:'连接',rescan:'重新搜索 Wi-Fi',choose:'请选择 Wi-Fi',
+none:'没有找到 Wi-Fi，请手动输入名称',scanning:'正在重新搜索，约 5 秒。如果手机断开了这个热点，请重新连接后刷新页面。',
+ok:'连接成功！设备已经保存这个 Wi-Fi 并开始对时。现在可以关闭本页面，手机会自动回到原来的网络。',
+fail:'连接失败：请检查密码是否正确，以及是否为 2.4G 网络，然后再试一次。',
+lost:'手机和设备的连接中断了，这在连接路由器时很常见。请看设备屏幕上的结果；如需重试，请重新连接设备热点。',
+pick:'请先选择或输入 Wi-Fi 名称。',busy:'正在连接 {s} …（约 10 秒）',sendfail:'发送失败，请重试。'},
+en:{title:'Connect to Wi-Fi',intro:'World Clock needs the internet to set its time. Choose your home Wi-Fi and enter the password. 2.4 GHz only, not 5 GHz.',
+name:'Wi-Fi name',searching:'Searching for Wi-Fi…',manual:'Not in the list? Type the name here',password:'Password',
+nopass:'Leave empty for an open network',show:'Show password',connect:'Connect',rescan:'Search again',choose:'Choose a Wi-Fi network',
+none:'No Wi-Fi found, type the name below',scanning:'Searching, about 5 seconds. If your phone leaves this hotspot, join it again and reload the page.',
+ok:'Connected! The clock saved this Wi-Fi and is setting its time. You can close this page; your phone returns to its usual network.',
+fail:'Could not connect. Check the password and that the network is 2.4 GHz, then try again.',
+lost:'The phone lost the connection to the clock, which is normal while it joins your router. Check the result on the clock screen; to retry, join the clock hotspot again.',
+pick:'Choose or type a Wi-Fi name first.',busy:'Connecting to {s}… (about 10 seconds)',sendfail:'Could not send, please try again.'}};
+var lang='zh';
+function t(k){return L[lang][k]}
+function applyLang(){
+  document.documentElement.lang=lang==='en'?'en':'zh-CN';
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.getAttribute('data-t'))});
+  document.querySelectorAll('[data-p]').forEach(function(e){e.placeholder=t(e.getAttribute('data-p'))});
+}
+var $=function(i){return document.getElementById(i)};
+function show(x,c){var m=$('msg');m.textContent=x;m.className=c}
+function loadList(){
+  fetch('/scan').then(function(r){return r.json()}).then(function(d){
+    var l=$('list');l.innerHTML='';
+    var o=document.createElement('option');o.value='';
+    o.textContent=d.aps.length?t('choose'):t('none');l.appendChild(o);
+    d.aps.forEach(function(a){var e=document.createElement('option');e.value=a.s;
+      e.textContent=a.s+(a.l?' 🔒':'')+'  ('+a.r+' dBm)';l.appendChild(e)});
+  }).catch(function(){})
+}
+$('show').onchange=function(){$('pw').type=this.checked?'text':'password'};
+$('rescan').onclick=function(){
+  show(t('scanning'),'info');
+  fetch('/scan?refresh=1').catch(function(){});
+  setTimeout(function(){loadList();$('msg').className=''},6000);
+};
+var timer=null,tries=0;
+function poll(){
+  fetch('/status').then(function(r){return r.json()}).then(function(d){
+    if(d.state==='success'){clearInterval(timer);show(t('ok'),'ok');$('go').disabled=false}
+    else if(d.state==='failed'){clearInterval(timer);show(t('fail'),'bad');$('go').disabled=false}
+  }).catch(function(){
+    if(++tries>3){clearInterval(timer);show(t('lost'),'info');$('go').disabled=false}
+  })
+}
+$('f').onsubmit=function(e){
+  e.preventDefault();
+  var s=$('ssid').value.trim()||$('list').value;
+  if(!s){show(t('pick'),'bad');return}
+  var body='ssid='+encodeURIComponent(s)+'&password='+encodeURIComponent($('pw').value);
+  $('go').disabled=true;show(t('busy').replace('{s}',s),'info');
+  fetch('/connect',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
+    .then(function(r){if(!r.ok)return r.text().then(function(x){throw new Error(x)});tries=0;timer=setInterval(poll,1000)})
+    .catch(function(err){show(err.message||t('sendfail'),'bad');$('go').disabled=false});
+};
+applyLang();
+// Follow the clock's language, then build the network list in it.
+fetch('/status').then(function(r){return r.json()}).then(function(d){
+  if(d.lang==='en'){lang='en';applyLang()}
+}).catch(function(){}).then(loadList);
+</script>
+</body>
+</html>

@@ -1,16 +1,37 @@
+# Development-only serial tools (screenshots, key injection): WC_DEVTOOLS=1 idf.py build
+set(wc_dev_srcs "")
+set(wc_dev_requires "")
+if("$ENV{WC_DEVTOOLS}" STREQUAL "1")
+    set(wc_dev_srcs "wc_devtools.c")
+    set(wc_dev_requires "esp_driver_usb_serial_jtag")
+endif()
+
 idf_component_register(
     SRCS "main.c"
-         "demo_navigation.c"
-         "ui_pixel.c"
-         "ui_pixel_math.c"
-         "demo_display.c"
-         "demo_button.c"
-         "demo_audio.c"
-         "demo_battery.c"
-         "demo_radio.c"
-         "demo_wifi.c"
-         "demo_ble.c"
-         "demo_low_power.c"
+         ${wc_dev_srcs}
+         "wc_time.c"
+         "wc_holiday.c"
+         "wc_lunar_data.c"
+         "wc_settings.c"
+         "wc_chime.c"
+         "wc_wifi_list.c"
+         "wc_beep.c"
+         "wc_store.c"
+         "wc_net.c"
+         "wc_portal_util.c"
+         "wc_i18n.c"
+         "wc_ui.c"
     INCLUDE_DIRS "."
-    REQUIRES bsp bt esp_event esp_hw_support esp_netif esp_timer esp_wifi nvs_flash
+    REQUIRES bsp esp_event esp_http_server esp_netif esp_timer esp_wifi lwip nvs_flash
+             ${wc_dev_requires}
+    EMBED_FILES "portal.html"
 )
+
+target_sources(${COMPONENT_LIB} PRIVATE
+    "${CMAKE_CURRENT_LIST_DIR}/../assets/fonts/wc_font_cjk16.c"
+    "${CMAKE_CURRENT_LIST_DIR}/../assets/fonts/wc_font_seg56.c"
+)
+
+if("$ENV{WC_DEVTOOLS}" STREQUAL "1")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE WC_DEVTOOLS=1)
+endif()

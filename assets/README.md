@@ -17,6 +17,29 @@ Store reusable font files and generated font sources in `fonts/`.
 - Check Flash and internal-RAM impact before adding a font; the ESP32-C3 has no PSRAM.
 - Do not commit fonts whose license does not permit redistribution.
 
+| File | Content | Source and license |
+| --- | --- | --- |
+| [`fonts/wc_font_cjk16.c`](fonts/wc_font_cjk16.c) | 16 px, 4 bpp, printable ASCII plus the 304 characters in [`fonts/wc_font_cjk16_chars.txt`](fonts/wc_font_cjk16_chars.txt); all world-clock text | Subset of Noto Sans SC Regular (`notofonts/noto-cjk`, `Sans/SubsetOTF/SC/NotoSansSC-Regular.otf`, SHA-256 `faa6c9df…d5ea9`), SIL OFL 1.1, see [`fonts/OFL-NotoSansSC.txt`](fonts/OFL-NotoSansSC.txt) |
+| [`fonts/wc_font_seg56.c`](fonts/wc_font_seg56.c) | 56 px, 4 bpp, `0123456789:-`; seven-segment clock digits | Subset of DSEG7 Classic Bold v0.46 (`keshikan/DSEG`, SHA-256 `d16181c4…8873b`), SIL OFL 1.1 with Reserved Font Name "DSEG", see [`fonts/OFL-DSEG.txt`](fonts/OFL-DSEG.txt) |
+
+The world-clock fonts are compiled by `main/CMakeLists.txt`. They were generated with
+`lv_font_conv` 1.5.3. Regenerate the text font after changing any displayed string:
+update the character list from the non-ASCII characters in `main/*.c` and `main/*.h` string literals,
+then run (from the repository root):
+
+```bash
+npx lv_font_conv@1.5.3 --font NotoSansSC-Regular.otf --range 0x20-0x7E \
+  --symbols "$(tr -d '\n' < assets/fonts/wc_font_cjk16_chars.txt)" \
+  --size 16 --bpp 4 --format lvgl --no-compress \
+  --lv-font-name wc_font_cjk16 --lv-include lvgl.h -o assets/fonts/wc_font_cjk16.c
+npx lv_font_conv@1.5.3 --font DSEG7Classic-Bold.ttf --symbols "0123456789:-" \
+  --size 56 --bpp 4 --format lvgl --no-compress \
+  --lv-font-name wc_font_seg56 --lv-include lvgl.h -o assets/fonts/wc_font_seg56.c
+```
+
+`./tools/validate.sh --static`
+checks that every displayed character is in the generated fonts.
+
 ## Images
 
 Store reusable source images and generated display assets in `images/`.
@@ -27,6 +50,8 @@ Store reusable source images and generated display assets in `images/`.
 | [`images/readme-hardware-specs.png`](images/readme-hardware-specs.png) | 2172 × 724, PNG RGBA | Optional technical infographic retained as a reference asset; it is no longer used as the homepage hero. Generated for this repository with the built-in image generation tool on 2026-09-17; the six labels and values were checked against the documented hardware contract. |
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336, PNG RGBA | Transparent black wordmark extracted from the repository's original `images/logo.png`; embedded in both project README files for light backgrounds. |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336, PNG RGBA | White version of the extracted wordmark, used by the README `<picture>` element when GitHub is in dark mode. |
+
+| [`images/world-clock/`](images/world-clock/) | 480 × 640, PNG RGB | World-clock screenshots used by the root README: `clock-zh`, `settings-zh`/`-en`, `setup-zh`/`-en`, `help-zh`/`-en`. Captured from the device with the development-only serial tool (`WC_DEVTOOLS=1` build, `main/wc_devtools.c`) at 240 × 320 and enlarged 2× with nearest-neighbour scaling. They contain no network names or other personal data. |
 
 - Use descriptive names and document dimensions, pixel format, conversion steps, and destination.
 - Prefer formats suitable for the 240 × 320 RGB565 display and account for Flash and internal RAM.

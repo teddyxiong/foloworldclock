@@ -11,3 +11,6 @@ managed_components/
 /.agents/skills/passport-build
 /.agents/skills/passport-device-test
 /.agents/skills/passport-debug
+
+# Local Wi-Fi presets for the world clock (contains credentials; never commit).
+/main/wc_wifi_local.h

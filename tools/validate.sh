@@ -99,6 +99,15 @@ run_static_checks() {
             tests/test_key_guard.c -o "${test_dir}/test_key_guard"
         "${test_dir}/test_key_guard"
     fi
+    # World-clock application: time zones, lunar calendar, holidays, settings.
+    if [[ -f main/wc_time.c ]]; then
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain -Itests \
+            tests/test_world_clock.c main/wc_time.c main/wc_holiday.c \
+            main/wc_lunar_data.c main/wc_settings.c main/wc_chime.c main/wc_wifi_list.c \
+            main/wc_portal_util.c main/wc_i18n.c \
+            -o "${test_dir}/test_world_clock"
+        "${test_dir}/test_world_clock"
+    fi
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Icomponents/bsp/src \
         tests/test_bsp_display_rounding.c components/bsp/src/bsp_display_rounding.c \
         -o "${test_dir}/test_bsp_display_rounding"

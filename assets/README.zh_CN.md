@@ -15,6 +15,26 @@
 - 添加字库前评估 Flash 与内部 RAM 影响；ESP32-C3 无 PSRAM。
 - 不提交许可不允许分发的字库。
 
+| 文件 | 内容 | 来源与许可 |
+| --- | --- | --- |
+| [`fonts/wc_font_cjk16.c`](fonts/wc_font_cjk16.c) | 16 px，4 bpp，可打印 ASCII 加 [`fonts/wc_font_cjk16_chars.txt`](fonts/wc_font_cjk16_chars.txt) 中的 304 个字符；世界时钟全部文字 | Noto Sans SC Regular 子集（`notofonts/noto-cjk`，`Sans/SubsetOTF/SC/NotoSansSC-Regular.otf`，SHA-256 `faa6c9df…d5ea9`），SIL OFL 1.1，见 [`fonts/OFL-NotoSansSC.txt`](fonts/OFL-NotoSansSC.txt) |
+| [`fonts/wc_font_seg56.c`](fonts/wc_font_seg56.c) | 56 px，4 bpp，`0123456789:-`；七段数码管时钟数字 | DSEG7 Classic Bold v0.46 子集（`keshikan/DSEG`，SHA-256 `d16181c4…8873b`），SIL OFL 1.1，保留字体名 "DSEG"，见 [`fonts/OFL-DSEG.txt`](fonts/OFL-DSEG.txt) |
+
+世界时钟字库由 `main/CMakeLists.txt` 编译，使用 `lv_font_conv` 1.5.3 生成。修改任何显示文字后
+需重新生成文字字库：先根据 `main/*.c` 与 `main/*.h` 字符串字面量中的非 ASCII 字符更新字符清单，再在仓库根目录运行：
+
+```bash
+npx lv_font_conv@1.5.3 --font NotoSansSC-Regular.otf --range 0x20-0x7E \
+  --symbols "$(tr -d '\n' < assets/fonts/wc_font_cjk16_chars.txt)" \
+  --size 16 --bpp 4 --format lvgl --no-compress \
+  --lv-font-name wc_font_cjk16 --lv-include lvgl.h -o assets/fonts/wc_font_cjk16.c
+npx lv_font_conv@1.5.3 --font DSEG7Classic-Bold.ttf --symbols "0123456789:-" \
+  --size 56 --bpp 4 --format lvgl --no-compress \
+  --lv-font-name wc_font_seg56 --lv-include lvgl.h -o assets/fonts/wc_font_seg56.c
+```
+
+`./tools/validate.sh --static` 会检查所有显示字符都在生成的字库中。
+
 ## 图片（images）
 
 可复用的源图与生成的显示资产放在 `images/`。
@@ -25,6 +45,8 @@
 | [`images/readme-hardware-specs.png`](images/readme-hardware-specs.png) | 2172 × 724，PNG RGBA | 保留为可选技术参考图，不再用于首页主视觉。于 2026-09-17 使用内置图像生成工具为本仓库生成；已根据文档中的硬件能力契约核对图中的六项标签与参数。 |
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336，PNG RGBA | 从仓库原始 `images/logo.png` 中精确裁切并去除背景的黑色字标；用于中英文项目 README 的浅色主题。 |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336，PNG RGBA | 提取字标的白色版本；README 使用 `<picture>` 在 GitHub 深色主题下显示。 |
+
+| [`images/world-clock/`](images/world-clock/) | 480 × 640，PNG RGB | 根目录 README 使用的世界时钟截图：`clock-zh`、`settings-zh`/`-en`、`setup-zh`/`-en`、`help-zh`/`-en`。用仅供开发的串口工具（`WC_DEVTOOLS=1` 编译，`main/wc_devtools.c`）从设备截取 240 × 320 画面，再按最近邻放大 2 倍。图中不含网络名称等个人信息。 |
 
 - 使用描述性命名，并记录尺寸、像素格式、转换步骤与目标路径。
 - 优先采用适合 240 × 320 RGB565 显示的格式，并纳入 Flash 与内部 RAM 考量。
