@@ -11,7 +11,7 @@ beeps on the hour, and speaks Chinese or English.
 
 | Clock | Settings | Wi-Fi setup | Help |
 | --- | --- | --- | --- |
-| ![Clock](assets/images/world-clock/clock-zh.png) | ![Settings](assets/images/world-clock/settings-en.png) | ![Wi-Fi setup](assets/images/world-clock/setup-en.png) | ![Help](assets/images/world-clock/help-en.png) |
+| ![Clock](assets/images/world-clock/clock-en.png) | ![Settings](assets/images/world-clock/settings-en.png) | ![Wi-Fi setup](assets/images/world-clock/setup-en.png) | ![Help](assets/images/world-clock/help-en.png) |
 
 The images are screenshots captured from the device.
 

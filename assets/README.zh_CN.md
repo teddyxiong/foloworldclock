@@ -46,7 +46,7 @@ npx lv_font_conv@1.5.3 --font DSEG7Classic-Bold.ttf --symbols "0123456789:-" \
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336，PNG RGBA | 从仓库原始 `images/logo.png` 中精确裁切并去除背景的黑色字标；用于中英文项目 README 的浅色主题。 |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336，PNG RGBA | 提取字标的白色版本；README 使用 `<picture>` 在 GitHub 深色主题下显示。 |
 
-| [`images/world-clock/`](images/world-clock/) | 480 × 640，PNG RGB | 根目录 README 使用的世界时钟截图：`clock-zh`、`settings-zh`/`-en`、`setup-zh`/`-en`、`help-zh`/`-en`。用仅供开发的串口工具（`WC_DEVTOOLS=1` 编译，`main/wc_devtools.c`）从设备截取 240 × 320 画面，再按最近邻放大 2 倍。图中不含网络名称等个人信息。 |
+| [`images/world-clock/`](images/world-clock/) | 480 × 640，PNG RGB | 根目录 README 使用的世界时钟截图：`clock-zh`/`-en`、`settings-zh`/`-en`、`setup-zh`/`-en`、`help-zh`/`-en`。用仅供开发的串口工具（`WC_DEVTOOLS=1` 编译，`main/wc_devtools.c`）从设备截取 240 × 320 画面，再按最近邻放大 2 倍。图中不含网络名称等个人信息。 |
 
 - 使用描述性命名，并记录尺寸、像素格式、转换步骤与目标路径。
 - 优先采用适合 240 × 320 RGB565 显示的格式，并纳入 Flash 与内部 RAM 考量。

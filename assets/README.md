@@ -51,7 +51,7 @@ Store reusable source images and generated display assets in `images/`.
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336, PNG RGBA | Transparent black wordmark extracted from the repository's original `images/logo.png`; embedded in both project README files for light backgrounds. |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336, PNG RGBA | White version of the extracted wordmark, used by the README `<picture>` element when GitHub is in dark mode. |
 
-| [`images/world-clock/`](images/world-clock/) | 480 × 640, PNG RGB | World-clock screenshots used by the root README: `clock-zh`, `settings-zh`/`-en`, `setup-zh`/`-en`, `help-zh`/`-en`. Captured from the device with the development-only serial tool (`WC_DEVTOOLS=1` build, `main/wc_devtools.c`) at 240 × 320 and enlarged 2× with nearest-neighbour scaling. They contain no network names or other personal data. |
+| [`images/world-clock/`](images/world-clock/) | 480 × 640, PNG RGB | World-clock screenshots used by the root README: `clock-zh`/`-en`, `settings-zh`/`-en`, `setup-zh`/`-en`, `help-zh`/`-en`. Captured from the device with the development-only serial tool (`WC_DEVTOOLS=1` build, `main/wc_devtools.c`) at 240 × 320 and enlarged 2× with nearest-neighbour scaling. They contain no network names or other personal data. |
 
 - Use descriptive names and document dimensions, pixel format, conversion steps, and destination.
 - Prefer formats suitable for the 240 × 320 RGB565 display and account for Flash and internal RAM.
