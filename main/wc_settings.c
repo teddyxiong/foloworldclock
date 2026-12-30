@@ -17,7 +17,7 @@ void wc_config_default(wc_config_t *cfg)
     cfg->zones[2] = WC_ZONE_TOKYO;
     cfg->brightness = 0;
     cfg->chime = 1;
-    cfg->language = WC_LANG_ZH;
+    cfg->language = WC_DEFAULT_LANG;
 }
 
 bool wc_config_from_blob(const void *blob, size_t len, wc_config_t *out)

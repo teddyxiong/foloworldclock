@@ -415,13 +415,13 @@ static void test_config_blob(void)
     // Version 2 (7 bytes, with chime) migrates to Chinese and keeps the chime choice.
     const uint8_t v2[7] = { 2, 2, WC_ZONE_LONDON, WC_ZONE_BEIJING, WC_ZONE_TOKYO, 1, 0 };
     CHECK(wc_config_from_blob(v2, sizeof(v2), &cfg));
-    CHECK(cfg.version == WC_CONFIG_VERSION && cfg.chime == 0 && cfg.language == WC_LANG_ZH);
+    CHECK(cfg.version == WC_CONFIG_VERSION && cfg.chime == 0 && cfg.language == WC_DEFAULT_LANG);
     CHECK(cfg.zones[0] == WC_ZONE_LONDON && cfg.brightness == 1);
     // Version 3 keeps the language; an out-of-range language is repaired.
     def.language = WC_LANG_EN;
     CHECK(wc_config_from_blob(&def, sizeof(def), &cfg) && cfg.language == WC_LANG_EN);
     def.language = 9;
-    CHECK(wc_config_from_blob(&def, sizeof(def), &cfg) && cfg.language == WC_LANG_ZH);
+    CHECK(wc_config_from_blob(&def, sizeof(def), &cfg) && cfg.language == WC_DEFAULT_LANG);
     const uint8_t v2_short[6] = { 2, 2, 0, 0, 0, 0 };
     CHECK(!wc_config_from_blob(v2_short, sizeof(v2_short), &cfg));
 
@@ -438,11 +438,12 @@ static void test_config_blob(void)
     CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_REDRAW && s.cfg.chime == 0);
     CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_CHIME_TEST && s.cfg.chime == 1);
 
-    // The language item toggles Chinese <-> English.
+    // The language item toggles Chinese <-> English, starting from the build default.
+    CHECK(s.cfg.language == WC_DEFAULT_LANG);
     wc_settings_key(&s, WC_KEY_DOWN);
     CHECK(s.selected == WC_ITEM_LANGUAGE);
-    CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_LANGUAGE && s.cfg.language == WC_LANG_EN);
-    CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_LANGUAGE && s.cfg.language == WC_LANG_ZH);
+    CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_LANGUAGE && s.cfg.language != WC_DEFAULT_LANG);
+    CHECK(wc_settings_key(&s, WC_KEY_OK) == WC_SET_LANGUAGE && s.cfg.language == WC_DEFAULT_LANG);
 }
 
 static void test_wifi_list(void)

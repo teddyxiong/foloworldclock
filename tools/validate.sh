@@ -107,6 +107,13 @@ run_static_checks() {
             main/wc_portal_util.c main/wc_i18n.c \
             -o "${test_dir}/test_world_clock"
         "${test_dir}/test_world_clock"
+        # Same tests for the English-default (overseas) build.
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain -Itests -DWC_DEFAULT_LANGUAGE_EN=1 \
+            tests/test_world_clock.c main/wc_time.c main/wc_holiday.c \
+            main/wc_lunar_data.c main/wc_settings.c main/wc_chime.c main/wc_wifi_list.c \
+            main/wc_portal_util.c main/wc_i18n.c \
+            -o "${test_dir}/test_world_clock_en"
+        "${test_dir}/test_world_clock_en"
     fi
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Icomponents/bsp/src \
         tests/test_bsp_display_rounding.c components/bsp/src/bsp_display_rounding.c \

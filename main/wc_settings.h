@@ -11,6 +11,14 @@
 #define WC_STORED_ZONES 3     // slots in the stored blob (kept for NVS compatibility)
 #define WC_BRIGHTNESS_LEVELS 4
 
+// Default UI language for a fresh device (and for settings saved before
+// version 3). The overseas build sets WC_DEFAULT_LANGUAGE_EN (WC_DEFAULT_LANG=en).
+#ifdef WC_DEFAULT_LANGUAGE_EN
+#define WC_DEFAULT_LANG 1   // WC_LANG_EN
+#else
+#define WC_DEFAULT_LANG 0   // WC_LANG_ZH
+#endif
+
 // Stored in NVS as a blob; keep the layout unchanged.
 typedef struct {
     uint8_t version;

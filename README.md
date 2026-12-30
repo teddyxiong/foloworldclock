@@ -44,7 +44,8 @@ The images are screenshots captured from the device.
 Requires ESP-IDF 5.5.3 (see [environment setup](docs/development/engineering/environment-setup.md)).
 
 ```bash
-./tools/validate.sh            # host tests + firmware build
+./tools/validate.sh                              # host tests + firmware build (Chinese by default)
+WC_DEFAULT_LANG=en ./tools/validate.sh --firmware # English-default firmware
 ```
 
 Flash `build/FoloToy-AI-Passport-full.bin` from address `0x0`, for example with the

@@ -35,3 +35,8 @@ target_sources(${COMPONENT_LIB} PRIVATE
 if("$ENV{WC_DEVTOOLS}" STREQUAL "1")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE WC_DEVTOOLS=1)
 endif()
+
+# English-default build for the overseas site: WC_DEFAULT_LANG=en idf.py build
+if("$ENV{WC_DEFAULT_LANG}" STREQUAL "en")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE WC_DEFAULT_LANGUAGE_EN=1)
+endif()

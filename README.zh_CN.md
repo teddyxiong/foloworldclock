@@ -40,7 +40,8 @@
 需要 ESP-IDF 5.5.3（见[环境搭建](docs/development/engineering/environment-setup.zh_CN.md)）。
 
 ```bash
-./tools/validate.sh            # 主机测试 + 固件编译
+./tools/validate.sh                              # 主机测试 + 固件编译（默认中文）
+WC_DEFAULT_LANG=en ./tools/validate.sh --firmware # 默认英文的固件
 ```
 
 从地址 `0x0` 烧录 `build/FoloToy-AI-Passport-full.bin`，例如使用
